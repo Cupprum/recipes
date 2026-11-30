@@ -11,7 +11,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      issues: read
     steps:
       - uses: actions/checkout@v6
 
@@ -25,36 +24,30 @@ jobs:
           echo "$name" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || {
             echo "ERROR: invalid recipe name '$name' (use lowercase kebab-case)" >&2; exit 1; }
 
-          image=$(echo "$BODY" | grep -oE 'https://github\.com/user-attachments/assets/[0-9a-f-]+' | head -1 || true)
-          echo "$BODY" | sed -E 's#https://github\.com/user-attachments/assets/[0-9a-f-]+##g; s#!\[[^]]*\]\([^)]*\)##g' > "$RUNNER_TEMP/recipe-input.txt"
+          re='https://github\.com/user-attachments/assets/[0-9a-f-]+'
+          image=$(echo "$BODY" | grep -oE "$re" | head -1 || true)
+          echo "$BODY" | sed -E "s#$re##g; s#!\[[^]]*\]\([^)]*\)##g" > "$RUNNER_TEMP/recipe-input.txt"
 
           if grep -q '[^[:space:]]' "$RUNNER_TEMP/recipe-input.txt"; then text=true; else text=false; fi
           if [ -z "$image" ] && [ "$text" = false ]; then
             echo "ERROR: issue has no recipe text and no image link" >&2; exit 1
           fi
 
-          {
-            echo "name=$name"
-            echo "image=$image"
-            echo "text=$text"
-          } >> "$GITHUB_OUTPUT"
+          printf 'name=%s\nimage=%s\ntext=%s\n' "$name" "$image" "$text" >> "$GITHUB_OUTPUT"
 
       - name: Format recipe
         if: steps.parse.outputs.text == 'true'
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          NAME: ${{ steps.parse.outputs.name }}
         run: |
           PAYLOAD=$(jq -n --rawfile p recipe-formatting-prompt.txt --rawfile r "$RUNNER_TEMP/recipe-input.txt" \
             '{model:"deepseek-chat",messages:[{role:"system",content:$p},{role:"user",content:$r}]}')
           RESPONSE=$(curl -s -X POST "https://api.deepseek.com/chat/completions" \
             -H "Authorization: Bearer $DEEPSEEK_API_KEY" -H 'Content-Type: application/json' -d "$PAYLOAD")
 
-          if echo "$RESPONSE" | jq -e '.error' >/dev/null 2>&1; then
-            echo "DeepSeek API Error: $(echo "$RESPONSE" | jq -r '.error.message')" >&2
-            exit 1
-          fi
-
-          echo "$RESPONSE" | jq -r '.choices[0].message.content' > "recipes/${{ steps.parse.outputs.name }}.md"
+          echo "$RESPONSE" | jq -er '.choices[0].message.content' > "recipes/$NAME.md" \
+            || { echo "DeepSeek error: $(echo "$RESPONSE" | jq -r '.error.message')" >&2; exit 1; }
 
       - name: Add photo
         if: steps.parse.outputs.image != ''
