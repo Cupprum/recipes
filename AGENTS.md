@@ -25,3 +25,4 @@
 - `.gitignore` ignores `package.json`/`package-lock.json` at every depth; dependencies are installed ad hoc. Use `git add -f` only if a manifest must be committed.
 - Content is Markdown rendered by `marked` and sanitized by DOMPurify — no raw HTML.
 - The recipe list uses unauthenticated GitHub API calls, so rate limits can break the site with no code change.
+- Don't use `printf` in shell scripts; prefer `echo` (e.g. `{ echo "name=$name"; ... } >> "$GITHUB_OUTPUT"`).
