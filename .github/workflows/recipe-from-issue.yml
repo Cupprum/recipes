@@ -20,23 +20,22 @@ jobs:
           TITLE: ${{ github.event.issue.title }}
           BODY: ${{ github.event.issue.body }}
         run: |
-          name=$(echo "$TITLE" | awk '{print tolower($1)}')
-          echo "$name" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || {
-            echo "ERROR: invalid recipe name '$name' (use lowercase kebab-case)" >&2; exit 1; }
+          NAME=$(echo "$TITLE" | awk '{print tolower($1)}')
+          echo "$NAME" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || {
+            echo "ERROR: invalid recipe name '$NAME' (use lowercase kebab-case)" >&2; exit 1; }
 
-          re='https://github\.com/user-attachments/assets/[0-9a-f-]+'
-          image=$(echo "$BODY" | grep -oE "$re" | head -1 || true)
-          echo "$BODY" | sed -E "s#$re##g; s#!\[[^]]*\]\([^)]*\)##g" > "$RUNNER_TEMP/recipe-input.txt"
+          IMAGE=$(echo "$BODY" | grep -oE 'https://github\.com/user-attachments/assets/[0-9a-f-]+' | head -1 || true)
+          echo "$BODY" | grep -v 'user-attachments/assets' > "$RUNNER_TEMP/recipe-input.txt" || true
 
-          if grep -q '[^[:space:]]' "$RUNNER_TEMP/recipe-input.txt"; then text=true; else text=false; fi
-          if [ -z "$image" ] && [ "$text" = false ]; then
+          if grep -q '[^[:space:]]' "$RUNNER_TEMP/recipe-input.txt"; then TEXT=true; else TEXT=false; fi
+          if [ -z "$IMAGE" ] && [ "$TEXT" = false ]; then
             echo "ERROR: issue has no recipe text and no image link" >&2; exit 1
           fi
 
           {
-            echo "name=$name"
-            echo "image=$image"
-            echo "text=$text"
+            echo "name=$NAME"
+            echo "image=$IMAGE"
+            echo "text=$TEXT"
           } >> "$GITHUB_OUTPUT"
 
       - name: Format recipe
@@ -68,17 +67,17 @@ jobs:
           NAME: ${{ steps.parse.outputs.name }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          branch="recipe/$NAME-$ISSUE"
+          BRANCH="recipe/$NAME-$ISSUE"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git checkout -b "$branch"
+          git checkout -b "$BRANCH"
           git add recipes photos
           git commit -m "chore: add $NAME"
-          git push origin "$branch" --force
+          git push origin "$BRANCH" --force
 
           gh pr create \
             --title "Add: $NAME" \
             --body "Closes #$ISSUE." \
             --base main \
-            --head "$branch" || true
+            --head "$BRANCH" || true
