@@ -33,7 +33,11 @@ jobs:
             echo "ERROR: issue has no recipe text and no image link" >&2; exit 1
           fi
 
-          printf 'name=%s\nimage=%s\ntext=%s\n' "$name" "$image" "$text" >> "$GITHUB_OUTPUT"
+          {
+            echo "name=$name"
+            echo "image=$image"
+            echo "text=$text"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Format recipe
         if: steps.parse.outputs.text == 'true'
