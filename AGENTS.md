@@ -21,6 +21,15 @@
 - If the body has a `https://github.com/user-attachments/assets/...` link, it is saved as `photos/<name>.jpeg`. An image-only issue requires `recipes/<name>.md` to already exist.
 - One PR per issue (branch `recipe/<name>-<issue>`).
 
+## Testing the issue workflow
+- `issues` events only run workflows on `main`, so merge the change to `main` before testing.
+- Create a real issue with `gh issue create` (author must be `Cupprum`) and watch the run:
+  `gh run list --workflow recipe-from-issue.yml` then `gh run watch <id> --exit-status`.
+- Cover all four cases: text+image, text-only, image-only (recipe already in `main`), and empty body. For image-only, copy a real `https://github.com/user-attachments/assets/...` URL from a previous photo issue and use a recipe with no photo yet.
+- Inspect the PR (`gh pr view --json headRefName,files`): expect branch `recipe/<name>-<issue>`, the right files, and `Closes #<issue>`. Empty body and image-only-with-missing-recipe must fail the run and create no PR.
+- Clean up every test with `gh pr close <n> --delete-branch` and `gh issue close <n>`; leave zero open issues and PRs.
+- Validate the YAML with `npx -y js-yaml` and the shell logic under `bash --noprofile --norc -eo pipefail` before pushing. Keep scratch scripts in `/tmp/opencode`.
+
 ## Gotchas
 - `.gitignore` ignores `package.json`/`package-lock.json` at every depth; dependencies are installed ad hoc. Use `git add -f` only if a manifest must be committed.
 - Content is Markdown rendered by `marked` and sanitized by DOMPurify — no raw HTML.
