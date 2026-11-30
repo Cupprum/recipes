@@ -19,7 +19,7 @@
 - `recipe-from-issue.yml` runs when `Cupprum` opens or reopens an issue. The title's first word (lowercased, kebab-case) is the recipe name, so `pizza #2` works. No labels are used; reopening is the retry path.
 - If the body has text, DeepSeek (`deepseek-chat`, `recipe-formatting-prompt.txt`) turns it into `recipes/<name>.md`. Needs the `DEEPSEEK_API_KEY` secret.
 - If the body has a `https://github.com/user-attachments/assets/...` link, it is saved as `photos/<name>.jpeg`. An image-only issue requires `recipes/<name>.md` to already exist.
-- One PR per issue (branch `recipe/<name>`).
+- One PR per issue (branch `recipe/<name>-<issue>`).
 
 ## Gotchas
 - `.gitignore` ignores `package.json`/`package-lock.json` at every depth; dependencies are installed ad hoc. Use `git add -f` only if a manifest must be committed.

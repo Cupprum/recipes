@@ -64,7 +64,7 @@ jobs:
           NAME: ${{ steps.parse.outputs.name }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          branch="recipe/$NAME"
+          branch="recipe/$NAME-$ISSUE"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
