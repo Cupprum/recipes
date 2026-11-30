@@ -21,4 +21,4 @@ node test.js
 
 ## Adding recipes
 
-Open an issue titled with the recipe name in lowercase kebab-case, for example `pizza-margherita`. Put the recipe text and/or attach a photo in the issue description. Opening the issue starts the workflow: it formats the text into `recipes/pizza-margherita.md` and/or saves the photo as `photos/pizza-margherita.jpeg`, then opens a pull request that closes the issue when merged.
+Open an [issue](https://github.com/Cupprum/recipes/issues) titled with the recipe name in lowercase kebab-case, for example `pizza-margherita`. Put the recipe text and/or attach a photo in the issue description. Opening the issue starts a workflow which formats the text into `recipes/pizza-margherita.md` and/or saves the photo as `photos/pizza-margherita.jpeg`, then opens a pull request that closes the issue when merged.
