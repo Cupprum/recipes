@@ -16,10 +16,10 @@
 - Photo: `photos/<name>.jpeg` only. `index.html` rewrites `/recipes/<name>.md` to `/photos/<name>.jpeg` and HEAD-probes just that path; `.jpg`/`.png` never display.
 
 ## Automation
-- `label-dispatch.yml` runs when the `recipe` or `photo` label is added to an issue by `Cupprum`, calling the reusable workflows below. Only the label triggers a run — not opening the issue — and removing/re-adding it is the retry path. The issue title's first word is the recipe name, so `pizza #2` works.
-- `new-recipe.yml`: DeepSeek (`deepseek-chat`, `recipe-formatting-prompt.txt`) turns the issue body into `recipes/<name>.md` and opens a PR. Needs the `DEEPSEEK_API_KEY` secret. It does not validate the name, so a title like `Pizza Margherita` yields `Pizza.md`.
-- `add-photo.yml`: needs a `https://github.com/user-attachments/assets/...` link in the body, a lowercase kebab-case `<name>` with no extension, and an existing `recipes/<name>.md`; opens a PR adding `photos/<name>.jpeg`. Bad input fails the run and creates no PR.
-- Neither reusable flow guards itself (no `if:`); a new caller must repeat the label/author checks.
+- `recipe-from-issue.yml` runs when `Cupprum` opens or reopens an issue. The title's first word (lowercased, kebab-case) is the recipe name, so `pizza #2` works. No labels are used; reopening is the retry path.
+- If the body has text, DeepSeek (`deepseek-chat`, `recipe-formatting-prompt.txt`) turns it into `recipes/<name>.md`. Needs the `DEEPSEEK_API_KEY` secret.
+- If the body has a `https://github.com/user-attachments/assets/...` link, it is saved as `photos/<name>.jpeg`. An image-only issue requires `recipes/<name>.md` to already exist.
+- One PR per issue (branch `recipe/<name>`).
 
 ## Gotchas
 - `.gitignore` ignores `package.json`/`package-lock.json` at every depth; dependencies are installed ad hoc. Use `git add -f` only if a manifest must be committed.

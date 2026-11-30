@@ -19,10 +19,6 @@ npx playwright install chromium
 node test.js
 ```
 
-## Adding new recipes
+## Adding recipes
 
-Open an issue titled with the recipe name in lowercase kebab-case, for example `pizza-margherita`. Put the recipe in the issue description, then add the `recipe` label. The label starts the workflow. It formats the recipe, opens a pull request for `recipes/pizza-margherita.md`, and the issue closes when that PR is merged.
-
-## Adding photos
-
-To add a picture to an existing recipe, open an issue titled with that recipe's name, for example `pizza-margherita`. Attach the photo, then add the `photo` label. The name must be lowercase kebab-case with no file extension. The photo is committed as `photos/pizza-margherita.jpeg`.
+Open an issue titled with the recipe name in lowercase kebab-case, for example `pizza-margherita`. Put the recipe text and/or attach a photo in the issue description. Opening the issue starts the workflow: it formats the text into `recipes/pizza-margherita.md` and/or saves the photo as `photos/pizza-margherita.jpeg`, then opens a pull request that closes the issue when merged.
